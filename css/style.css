@@ -1,0 +1,359 @@
+:root {
+  --night: #000106; /* corner colour of the portrait, so the photo melts into the page */
+  --ink: #fff;
+  --type: Archivo, "DIN Condensed", "Arial Narrow", sans-serif;
+  --gutter: clamp(14px, 1.15vw, 24px);
+  --small: clamp(12px, .95vw, 17px);
+  --slot: max(72px, calc(45px + 3.1vw));      /* width of the portrait before it grows */
+  --display: clamp(110px, 14.5vw, 32svh);     /* tallest the name of a director without a photo may be */
+  --code: min(20.2vw, 48svh);                 /* the big "M.01  IM" of each movie */
+  --strip: calc(var(--small) * 3.2);          /* the line of small type under it */
+  --row: calc(var(--gutter) * 2 + var(--code) * .686 + var(--strip) + 1px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { background: var(--night); color-scheme: dark; scrollbar-gutter: stable; }
+
+body {
+  color: var(--ink);
+  font: 700 var(--small)/1.08 var(--type);
+  word-spacing: .06em;
+  text-transform: uppercase;
+  -webkit-font-smoothing: antialiased;
+}
+body:has(> .loader) { overflow: hidden; }
+
+/* While the page changes, Lenis is stopped and the page holds still. */
+html.lenis-stopped { overflow: clip; }
+
+a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px; }
+a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+@media (hover: hover) { a:hover { text-decoration: none; } }
+
+small { font-size: .72em; margin-right: .15em; }
+
+/* Display type. fit.js sets the size of each line. --------------------------- */
+
+.line {
+  display: block;
+  overflow: clip;
+  line-height: .76;
+  margin-block: -.037em; /* trims the line box down to cap height */
+  white-space: nowrap;
+}
+.line + .line { margin-top: .04em; }
+.line > span { display: inline-block; font-weight: 800; word-spacing: .05em; }
+
+/* Hero ----------------------------------------------------------------------- */
+
+.hero { position: relative; height: 235svh; }
+
+.hero__copy {
+  position: absolute;
+  z-index: 0; /* keeps the wet type behind the portrait */
+  inset: 0 0 auto;
+  height: 100svh;
+  padding: var(--gutter);
+  display: flex;
+  flex-direction: column;
+}
+
+.hero__title .line { font-kerning: none; } /* letters are split, so they cannot kern */
+.letter { display: inline-block; transform: translateY(104%); }
+
+.hero__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gutter);
+  margin-top: 1.4em;
+}
+.hero__info { max-width: 25em; }
+.hero__links { display: flex; justify-content: space-between; gap: 1em; }
+.hero__links a { margin-right: .6em; text-decoration: none; }
+.hero__links a:hover { text-decoration: underline; }
+
+.hero__foot {
+  margin-top: auto;
+  display: grid;
+  grid-template: 1fr auto auto / 1fr var(--slot) 1fr;
+  column-gap: .35em;
+  font-size: clamp(14px, 1.35vw, 24px);
+  line-height: 1.02;
+}
+.hero__foot b { font-weight: inherit; }
+.hero__foot span:nth-child(odd) { text-align: right; }
+.hero__foot span:nth-child(1), .hero__foot span:nth-child(2) { align-self: end; }
+.hero__foot span:nth-child(1) { grid-area: 1 / 1; }
+.hero__foot span:nth-child(2) { grid-area: 1 / 3; }
+.hero__foot span:nth-child(3) { grid-area: 2 / 1; }
+.hero__foot span:nth-child(4) { grid-area: 2 / 3; }
+.hero__foot span:nth-child(5) { grid-area: 3 / 1 / 4 / 4; text-align: center; padding-top: .25em; }
+.hero__slot { grid-area: 1 / 2 / 3 / 3; width: var(--slot); height: calc(var(--slot) * 1.21); }
+
+.hero__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* hero.js moves these two from the slot to full screen. */
+.portrait {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 56% 40%;
+}
+.portrait__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero__mark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-weight: 800;
+  line-height: 1;
+  word-spacing: 0;
+  white-space: pre;
+}
+
+/* The loader draws the portrait and the wordmark until it hands them over. */
+.is-loading :is(.portrait, .portrait__canvas, .hero__mark) { visibility: hidden; }
+
+.hero__row, .hero__foot { opacity: 0; transition: opacity .6s .35s ease-out; }
+.is-in :is(.hero__row, .hero__foot) { opacity: 1; }
+.is-in .letter { transform: none; transition: transform .85s calc(var(--i) * 45ms) cubic-bezier(.19, 1, .22, 1); }
+
+/* Movie rows. The list and the heading of a movie page share .row, so one can turn into the other. */
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: var(--gutter);
+  border-top: 1px solid;
+  color: inherit;
+  text-decoration: none;
+}
+.row__code, .row__initials {
+  justify-self: start;
+  margin-block: calc(var(--gutter) - .037em); /* trims the line box down to cap height */
+  font-size: var(--code);
+  font-weight: 800;
+  line-height: .76;
+  white-space: nowrap;
+}
+.row__code { margin-left: -.042em; }
+.row__initials { margin-left: -.03em; }
+.row__arrow {
+  position: absolute;
+  right: 0;
+  top: calc(var(--gutter) + var(--code) * .343);
+  width: 10.6vw;
+  translate: 0 -50%;
+  opacity: 0;
+}
+.row__meta {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  align-items: baseline;
+  height: var(--strip);
+  padding-top: 1.05em;
+  border-top: 1px solid;
+}
+.row__meta > :first-child { grid-column: span 2; justify-self: start; }
+.row__meta > .row__extra, .row__meta > .row__year { grid-area: 1 / 4; }
+.row__meta > .row__year { justify-self: end; }
+
+/* List ----------------------------------------------------------------------- */
+
+.home { position: relative; }
+
+.list {
+  position: relative;
+  overflow-x: clip;
+  padding: calc(var(--gutter) * 1.7) var(--gutter) 0;
+  background: #fff;
+  color: #000;
+}
+.list ol { list-style: none; }
+.list .row { transition: color .3s ease-out; }
+.list .row:focus-visible { outline: none; }
+.list.is-active .row { color: #8c8c8c; }
+.list.is-active .row.is-on { color: #000; }
+.list .row__arrow { transition: opacity .25s ease-out; }
+.list .row.is-on .row__arrow { opacity: 1; }
+.list .row__label, .list .row__extra { transition: opacity .3s ease-out; }
+
+/* ink.js draws type on this canvas while it is wet. It covers the part of its section on screen. */
+.ink { position: absolute; top: 0; left: 0; z-index: 1; pointer-events: none; }
+.is-wet { -webkit-text-fill-color: transparent; }
+.is-wet, .is-wet * { text-decoration-color: color-mix(in srgb, currentcolor, currentcolor); } /* or lines would go too */
+
+/* The poster of the hovered movie. peek.js centres it on whole pixels, which keeps it sharp. */
+.peek { position: fixed; z-index: 5; pointer-events: none; }
+
+/* On the way to a movie, and back: the list turns white on black while it opens around the chosen row. */
+.home.is-dark .list { background: var(--night); }
+.home.is-dark .list .row { color: #fff; }
+.home.is-dark .list .row.is-chosen { border-top-color: transparent; }
+.home.is-dark .row.is-chosen :is(.row__arrow, .row__label, .row__extra) { opacity: 0; }
+.home.is-dark .foot { opacity: 0; }
+/* Black and white trade places quickly, and the type changes sides right where the two meet.
+   If it faded as well, it would sink into the background half way. */
+.home.is-turning .list { transition: background-color .34s .07s cubic-bezier(.5, 0, .5, 1); }
+.home.is-turning .list .row { transition: color .04s .22s linear, border-top-color .2s .1s linear; }
+.detail.is-turning .row--head { color: #000; transition: color .04s .22s linear; }
+.home.is-back .row.is-chosen :is(.row__code, .row__initials) { visibility: hidden; }
+.home.is-back .row.is-chosen :is(.row__label, .row__extra) { transition: opacity .25s .2s ease-out; } /* after the words they replace */
+.foot { transition: opacity .3s; }
+.home.is-under { position: fixed; inset: 0 0 auto; }
+
+/* Movie page ----------------------------------------------------------------- */
+
+.detail { position: relative; z-index: 1; overflow: clip; cursor: pointer; } /* a click anywhere closes it */
+
+/* A line of text on its way up. */
+.rise { display: block; overflow: clip; }
+.rise > span { display: block; }
+
+/* Says what a click does, next to the mouse. cursor.js moves it. */
+.cursor {
+  position: fixed;
+  z-index: 6;
+  left: 14px;
+  top: 10px;
+  overflow: clip;
+  color: #fff;
+  mix-blend-mode: difference;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.cursor > span { display: block; transform: translateY(110%); transition: transform .5s cubic-bezier(.19, 1, .22, 1); }
+.cursor.is-shown > span { transform: none; }
+
+/* Panel and images share one grid cell, so the panel stays put while the images scroll. */
+.film { display: grid; }
+.film__panel, .film__media { grid-area: 1 / 1; }
+
+.film__panel {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  padding: 0 var(--gutter) var(--gutter);
+  display: flex;
+  flex-direction: column;
+}
+.row--head { border-top-color: transparent; }
+.row--head h1 { font: inherit; }
+.row--head h1:focus { outline: none; }
+.film__next { position: absolute; right: var(--gutter); top: var(--gutter); }
+
+.film__about {
+  margin-top: auto;
+  width: calc(50% - var(--gutter) / 2);
+  align-self: end;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gutter);
+  font-size: 1.15em;
+}
+.film__about p { display: grid; grid-template-columns: auto 1fr; column-gap: .3em; align-items: baseline; }
+
+/* Images slide over the number on the left while the panel stays put. */
+.film__media {
+  position: relative;
+  z-index: 1;
+  width: 50%;
+  min-height: 100svh;
+  padding: calc(var(--row) + 5vw) calc(var(--gutter) / 2) var(--gutter) var(--gutter);
+  pointer-events: none;
+}
+/* Solid behind the images, so the number never shows through the gap between them. */
+.film__still { position: relative; z-index: 1; }
+.film__more { padding-top: var(--gutter); background: var(--night); }
+.film__media figcaption { pointer-events: auto; }
+
+.frame { position: relative; background: #0b0e16; }
+.frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.frame canvas {
+  position: absolute;
+  left: -60px; /* BLEED in cloth.js */
+  top: -60px;
+  width: calc(100% + 120px);
+  height: calc(100% + 120px);
+  max-width: none;
+  pointer-events: none;
+}
+.frame--director img { filter: grayscale(1); }
+.frame.is-cloth { background: var(--night); }
+.frame.is-cloth img { opacity: 0; }
+
+/* On the way out there is nothing behind the images, so their curved edge shows. */
+.is-leaving :is(.frame, .film__more) { background: none; }
+
+figcaption {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  margin-top: .6em;
+}
+.credit { text-align: right; font-weight: 700; }
+
+.foot {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 2em;
+  padding: 18svh var(--gutter) var(--gutter);
+}
+.foot p:first-child { max-width: 34em; }
+
+/* Loader --------------------------------------------------------------------- */
+
+.loader { position: fixed; inset: 0; z-index: 10; background: var(--night); }
+.loader.is-clear { background: none; }
+.loader__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.loader__bar { position: absolute; left: 50%; top: 50%; width: var(--slot); height: 1px; margin-left: calc(var(--slot) / -2); }
+
+/* No WebGL, or the visitor prefers reduced motion: a plain line, then a fade. */
+.loader.is-plain .loader__bar { background: var(--ink); transform: scaleX(var(--progress, 0)); transform-origin: left; }
+.loader.is-plain.is-clear { background: var(--night); }
+.loader.is-fading { opacity: 0; transition: opacity .6s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero { height: 100svh; }
+  .letter { transform: none !important; transition: none !important; }
+}
+
+/* Tall and narrow screens: everything in one column. */
+@media (max-width: 760px) {
+  :root { --display: 62vw; --small: 13px; --code: 21vw; --strip: 48px; }
+  .hero__row { grid-template-columns: 1fr; gap: .9em; }
+
+  .row { --pad: 20px; }
+  .row__code, .row__initials { margin-block: calc(var(--pad) - .037em); }
+  .row__meta { grid-template-columns: 1fr 1fr; padding-top: 0; align-items: center; }
+  .row__meta > :first-child { grid-column: auto; }
+  .list .row__extra, .list .row__year { display: none; }
+  .list .row__arrow { display: none; }
+
+  .film { display: flex; flex-direction: column; gap: 14px; padding: 0 var(--gutter) var(--gutter); }
+  .film__panel, .film__media { display: contents; }
+  .row--head .row__meta { height: auto; row-gap: 1.1em; padding-block: 1.1em 0; align-items: baseline; }
+  .row--head .row__meta > .row__extra { grid-area: 2 / 1; }
+  .row--head .row__meta > .row__year { grid-area: 2 / 2; justify-self: start; }
+  .film__still { order: 2; margin-top: 10px; }
+  .film__about { order: 3; width: auto; margin: 0; align-self: stretch; font-size: 16px; line-height: 1.14; grid-template-columns: 1fr auto; }
+  .film__about p:last-child { white-space: nowrap; }
+  .film__more { order: 4; padding-top: 0; }
+  .film__poster { order: 5; }
+  .film__next { order: 6; position: static; margin-top: 1.4em; }
+  .foot { flex-direction: column; align-items: start; }
+}

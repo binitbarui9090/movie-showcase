@@ -1,0 +1,9 @@
+# A plain static site: nothing to build, the folder is served as it is.
+[build]
+  publish = "."
+
+# Pictures rarely change. Code and data are checked for a new version on every visit, which is Netlify's default.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"

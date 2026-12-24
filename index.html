@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" class="is-loading">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Movie Showcase</title>
+  <meta name="description" content="My fifteen favourite movies, in order.">
+  <meta name="theme-color" content="#000106">
+  <link rel="preload" as="image" href="assets/moon-silhouette.webp">
+  <link rel="modulepreload" href="js/loader.js">
+  <link rel="modulepreload" href="js/gl.js">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62,700..800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <noscript><style>#loader { display: none } .portrait { visibility: visible !important }</style></noscript>
+</head>
+<body>
+  <main id="home" class="home">
+  <header class="hero" id="top">
+    <div class="hero__copy">
+      <h1 class="hero__title" aria-label="Movie Showcase"></h1>
+
+      <div class="hero__row">
+        <p class="hero__info"><small>Info:</small> My fifteen favourite movies, with a scene from each, what it is about and who directed it.</p>
+        <div class="hero__links">
+          <nav aria-label="Main"><small>Nav:</small> <a href="#top" data-glide="1.4">Home</a> <a href="#movies" data-glide="1.4">Movies (<span data-count>15</span>)</a></nav>
+          <p data-years></p>
+        </div>
+      </div>
+
+      <p class="hero__foot">
+        <span>My top fifteen</span> <span>movies, ranked</span>
+        <span>in order, starting</span> <span>with <b data-first>Iron Man</b> and</span>
+        <span>ending with <b data-last>Fight Club</b>.</span>
+        <i class="hero__slot" aria-hidden="true"></i>
+      </p>
+    </div>
+
+    <!-- The portrait lands on .hero__slot when the loader ends, then grows to full screen on scroll. -->
+    <div class="hero__stage">
+      <img id="portrait" class="portrait" src="assets/moon-silhouette.webp" data-layers="assets/portrait/layers.webp" data-sky="assets/portrait/sky.webp" width="1448" height="1086"
+           alt="Silhouette of a person standing under a full moon at night">
+      <p class="hero__mark" aria-hidden="true">TOP  15</p>
+    </div>
+  </header>
+
+  <section id="movies" class="list" aria-label="Movies"></section>
+
+  <footer class="foot">
+    <p>Director photos come from Wikimedia Commons and are credited under each photo, cropped and shown in black and white. Posters and stills belong to their studios.</p>
+    <p><a href="#top" data-glide="1.8">Back to top</a></p>
+  </footer>
+  </main>
+
+  <!-- A single movie. Filled by detail.js when a row is opened. -->
+  <main id="detail" class="detail" hidden></main>
+
+  <canvas id="peek" class="peek" aria-hidden="true"></canvas>
+
+  <div id="loader" class="loader">
+    <canvas class="loader__canvas" aria-hidden="true"></canvas>
+    <div class="loader__bar" role="progressbar" aria-label="Loading movies"
+         aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+  </div>
+
+  <script src="js/vendor/lenis.min.js" defer></script>
+  <script type="module" src="js/main.js"
+          onerror="document.documentElement.className = 'is-in'; document.getElementById('loader').remove()"></script>
+</body>
+</html>
