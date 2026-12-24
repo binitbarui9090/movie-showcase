@@ -117,8 +117,9 @@ export async function runLoader({ root, hero, portrait, movies, fonts, calm }) {
     const sy = slot.y + slot.h / 2;
     const poster = [(slot.h * 2) / 3, slot.h];
     const most = Math.max(1, ...cards.map((card) => card.n));
-    // Wide enough for every poster to show, but never so tight that they touch.
-    const pitch = Math.max(poster[0] * 1.24, (w - poster[0] * 0.5) / (most * 2));
+    // Spread to the edges of the screen so every poster shows. Where that would make them touch, let the row run off.
+    const fit = (w - poster[0] * 1.2) / (most * 2);
+    const pitch = fit > poster[0] * 1.06 ? fit : poster[0] * 1.24;
 
     // Where a card is at a given moment; also used to find its speed.
     const at = (card, time) => [

@@ -1,6 +1,6 @@
 # Movie Showcase
 
-My fifteen favourite movies, in order, on one page. Plain HTML, CSS and JavaScript modules with raw WebGL2: no framework, no build step.
+My sixteen favourite movies, in order, on one page. Plain HTML, CSS and JavaScript modules with raw WebGL2: no framework, no build step.
 
 **Live:** <https://top15-movie-showcase.netlify.app>
 

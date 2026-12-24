@@ -29,7 +29,7 @@ window.addEventListener('resize', layout);
 window.addEventListener('scroll', () => { if (!home.hidden) hero.scroll(); }, { passive: true });
 
 // Type is measured, so measure it again once the real font is in.
-const fonts = document.fonts.load('800 40px Archivo', 'TOP 15').catch(console.warn).then(layout);
+const fonts = document.fonts.load('800 40px Archivo', 'TOP 16').catch(console.warn).then(layout);
 
 try {
   const movies = await fetch('data/movies.json').then((r) => {
